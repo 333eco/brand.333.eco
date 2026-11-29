@@ -7,7 +7,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "prebuild": "cd .. && node scripts/check-clauses.mjs --dir legal && node scripts/legal-pages.mjs --host brand.333.eco --pages site/public --check",
+        "prebuild": "cd .. && node scripts/check-clauses.mjs --dir legal && node scripts/legal-pages.mjs --host brand.333.eco --pages site/public --script /analytics.js --check",
         "dev": "vite",
         "start": "vite",
         "build": "vite build",
