@@ -18,10 +18,10 @@ name: Publish npm mirror
 # remember. The version-changed guard below means an ordinary commit to css/
 # does not republish; only a real version bump does.
 #
-# ⚠️ NEEDS NPM_TOKEN — a granular automation token with publish rights on the
-# @333eco scope and 2FA bypass enabled. An interactive OTP cannot be supplied to
-# a workflow; a plain "Publish" token with 2FA required will fail here with
-# E403 and nothing else will look wrong.
+# ⭐ NO TOKEN: npm TRUSTED PUBLISHING (OIDC) since 2026-11-30 (founder: "let's turn on trusted publishing for all our
+# npm packages"). The package's npm settings trust this repository's npm-publish.yml, and the job's `id-token: write`
+# proves which workflow is asking, so there is nothing to expire or leak. OIDC publishing needs npm >= 11.5.1, which
+# Node 22's bundled npm is not, hence the pinned install below (corpus.333.eco's workflow, the first, the same day).
 
 on:
   push:
@@ -67,6 +67,10 @@ jobs:
       # Already-published versions are not an error. A commit that touches
       # package.json without moving the version reaches here legitimately, and
       # it should be a no-op rather than a red workflow nobody trusts.
+      # Trusted publishing (OIDC) needs npm >= 11.5.1; Node 22 bundles npm 10.
+      - name: npm for trusted publishing
+        run: npm install -g npm@11.5.1 && npm --version
+
       - name: Publish if this version is new
         run: |
           V=$(node -p "require('./package.json').version")
@@ -75,5 +79,3 @@ jobs:
             exit 0
           fi
           npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
