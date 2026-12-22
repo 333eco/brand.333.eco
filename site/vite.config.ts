@@ -85,6 +85,7 @@ const NAV = [
     { dir: "wordmark", label: "wordmark" },
     { dir: "mark", label: "mark" },
     { dir: "logos", label: "logos" },
+    { dir: "miss-aquarius", label: "Miss Aquarius" },
     { dir: "qr", label: "B-QR" },
     { dir: "watermark", label: "B-Watermark" },
     { dir: "color", label: "colour" },

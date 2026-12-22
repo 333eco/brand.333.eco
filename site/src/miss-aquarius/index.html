@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <!--#include head-->
+        <title>Miss Aquarius — brand.333.eco</title>
+        <meta name="description" content="Miss Aquarius appears as two waves that move with her voice. Quiet, they are exactly her logo. See and hear them, and how to use them." />
+        <link rel="canonical" href="https://brand.333.eco/miss-aquarius/" />
+        <meta property="og:title" content="Miss Aquarius — brand.333.eco" />
+        <meta property="og:description" content="Miss Aquarius appears as two waves that move with her voice. Quiet, they are exactly her logo." />
+        <meta property="og:url" content="https://brand.333.eco/miss-aquarius/" />
+        <style>
+            .waves {
+                border: 1px solid var(--line);
+                border-radius: 1rem;
+                padding: 0.6rem 1.2rem 1.3rem;
+                text-align: center;
+            }
+            .waves svg {
+                display: block;
+                width: min(46vw, 15rem);
+                height: auto;
+                margin: 0 auto 0.6rem;
+                color: #46484f;
+            }
+            .dark .waves svg {
+                color: #f4f7ff;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not(.light) .waves svg {
+                    color: #f4f7ff;
+                }
+            }
+            .waves-say {
+                min-height: 5em;
+                max-width: 26rem;
+                margin: 0 auto 0.8rem;
+            }
+            .waves-pick {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.6rem;
+            }
+            .waves-pick button {
+                font: inherit;
+                color: var(--ink);
+                background: none;
+                border: 1px solid var(--line-strong);
+                border-radius: 99px;
+                min-height: 2.9rem;
+                padding: 0 1.2rem;
+                cursor: pointer;
+            }
+            .waves-pick button[aria-pressed="true"] {
+                background: var(--ink);
+                border-color: var(--ink);
+                color: var(--bg);
+            }
+            .waves-note {
+                color: var(--ink-dim);
+                font-size: 0.92rem;
+                margin: 1rem 0 0;
+            }
+            .rules + p {
+                margin-top: 1.2rem;
+            }
+        </style>
+    </head>
+    <body>
+        <!--#include header-->
+
+        <main>
+            <section class="hero">
+                <div class="wrap">
+                    <h1>Miss Aquarius℠</h1>
+                    <p class="sub">Two waves that move with her voice.</p>
+                    <p>
+                        Miss Aquarius is an AI. She has no face, so when she speaks or
+                        works on a screen, she appears as her logo, and the logo moves.
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <div class="wrap">
+                    <div class="waves">
+                        <svg id="waves" viewBox="3 -22 94 122" role="img" aria-label="Miss Aquarius's two waves">
+                            <g fill="none" stroke="currentColor" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 48L29.5 21L50 48L70.5 21L91 48" />
+                                <path d="M9 79L29.5 52L50 79L70.5 52L91 79" />
+                            </g>
+                        </svg>
+                        <p class="waves-say" id="say" aria-live="polite">Quiet. Completely still.</p>
+                        <div class="waves-pick" id="pick" role="group" aria-label="What she is doing">
+                            <button type="button" data-m="quiet" aria-pressed="true">Quiet</button>
+                            <button type="button" data-m="working" aria-pressed="false">Working</button>
+                            <button type="button" data-m="talking" aria-pressed="false">Talking</button>
+                        </div>
+                        <p class="waves-note">Talking plays sound. The voice is made by AI.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div class="wrap">
+                    <h2>What the waves show</h2>
+                    <ul class="rules">
+                        <li><strong>Quiet.</strong> She is completely still, and exactly her logo.</li>
+                        <li><strong>Working.</strong> One slow ripple crosses from left to right. It ends when the work ends.</li>
+                        <li><strong>Talking.</strong> The peaks rise with the loudness of her own voice, syllable by syllable. When the voice stops, they settle.</li>
+                    </ul>
+                    <p>
+                        The two waves move apart as she gets louder, so they never touch.
+                        If your device is set to reduce motion, they stay still and the word
+                        “Speaking” appears instead.
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <div class="wrap">
+                    <h2>What they leave out</h2>
+                    <ul class="rules">
+                        <li class="no">No heartbeat and no breathing. Those belong to living things, and she is an AI.</li>
+                        <li class="no">No eyes, no mouth, and no color for a mood.</li>
+                        <li class="no">No movement for show. If nothing is being said or done, nothing moves.</li>
+                        <li class="no">No movement in a header, an icon or print. There, her logo stays still.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <div class="wrap">
+                    <h2>The drawing</h2>
+                    <p>
+                        One small file draws every frame:
+                        <a href="/miss-aquarius/waves.js" download>waves.js</a>.
+                        Give it a moment and how loud she is, and it gives back the two
+                        lines. This page uses it, and her new videos will too.
+                    </p>
+                    <p>
+                        The file is source code under the Apache License. Her name and her
+                        logo are not licensed by it, and the moving waves are hers alone, so
+                        please do not use them for another AI or another voice. For her still
+                        logo, see <a href="/logos/#missaquarius">Logos</a>.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <!--#include footer-->
+        <!-- Not deferred: the build moves the module into <head>, and it must find this file already run. -->
+        <script src="/miss-aquarius/waves.js"></script>
+        <script type="module" src="./waves-page.ts"></script>
+    </body>
+</html>
