@@ -48,6 +48,7 @@ const SHELL = [
     "/",
     "/wordmark/",
     "/mark/",
+    "/logos/",
     "/qr/",
     "/watermark/",
     "/color/",

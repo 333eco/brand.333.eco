@@ -26,6 +26,11 @@ and `emblem/emblem.path.txt`. The path data is source code and is licensed;
 the MARK it draws is not. Copying the file does not convey the right to use
 the mark as a mark.
 
+The same holds for the logos in `logos/` and `site/public/logos/`, drawn by
+`scripts/logos.mjs`: Silicon Wat's five glass towers, Factory 333's three
+hearts, THonly's TH of three people, Miss Aquarius's two waves, and the ball
+of sey. The drawing code is licensed; the marks it draws are not.
+
 WHAT YOU MAY DO under the Apache Licence, and what this repository is
 published for: take the token architecture, the derivation machinery, the
 generator, the drift guard, the concatenation model and the reasoning

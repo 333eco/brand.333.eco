@@ -2,3 +2,45 @@
 # packet the media stamp can write (the same reason as the B-Emblem's emblem.svg elsewhere in the estate). The
 # reference photograph beside it IS stamped (register M-0011). The page says which is which.
 site/public/sign/3-for-kiitos.svg
+# The bodies' logos: drawn as vector paths by scripts/logos.mjs, and app icons rendered from those same paths. Source,
+# not a generated picture (the same reason as the B-Emblem's emblem.svg).
+logos/factory333-dark.svg
+logos/factory333-mono.svg
+logos/factory333.svg
+logos/missaquarius-dark.svg
+logos/missaquarius-mono.svg
+logos/missaquarius.svg
+logos/sey-dark.svg
+logos/sey-mono.svg
+logos/sey.svg
+logos/siliconwat-dark.svg
+logos/siliconwat-mono.svg
+logos/siliconwat.svg
+logos/thonly-dark.svg
+logos/thonly-mono.svg
+logos/thonly.svg
+site/public/logos/factory333-180.png
+site/public/logos/factory333-512.png
+site/public/logos/factory333-dark.svg
+site/public/logos/factory333-mono.svg
+site/public/logos/factory333.svg
+site/public/logos/missaquarius-180.png
+site/public/logos/missaquarius-512.png
+site/public/logos/missaquarius-dark.svg
+site/public/logos/missaquarius-mono.svg
+site/public/logos/missaquarius.svg
+site/public/logos/sey-180.png
+site/public/logos/sey-512.png
+site/public/logos/sey-dark.svg
+site/public/logos/sey-mono.svg
+site/public/logos/sey.svg
+site/public/logos/siliconwat-180.png
+site/public/logos/siliconwat-512.png
+site/public/logos/siliconwat-dark.svg
+site/public/logos/siliconwat-mono.svg
+site/public/logos/siliconwat.svg
+site/public/logos/thonly-180.png
+site/public/logos/thonly-512.png
+site/public/logos/thonly-dark.svg
+site/public/logos/thonly-mono.svg
+site/public/logos/thonly.svg

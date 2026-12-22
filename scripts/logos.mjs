@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// The bodies' logos, drawn from ONE place (founder 2026-12-21, MA roadmap A837). Writes logos/<body>.svg (for a light ground),
+// -dark.svg (for a dark ground) and -mono.svg (one color, currentColor); site/public/logos/ gets the same files, which the page shows.
+//   node scripts/logos.mjs            write
+//   node scripts/logos.mjs --check    exit 1 if any file is not what this draws
+//   node scripts/logos.mjs --png      also the app icons, 512 and 180 px (headless Chrome)
+// ⭐ Each is BISTABLE, as the B-Emblem is (a heart and a B): two readings of one drawing. H3 keeps the B-Emblem (emblem/).
+// ⛔ These are marks: NOTICE, not the Apache License, says what may be done with them.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+const EMBLEM = readFileSync(join(root, "emblem/emblem.path.txt"), "utf8").trim();
+const n = (x) => String(Math.round(x * 100) / 100);
+
+// SW: five glass towers. The glass is real transparency: where two towers cross, both are seen.
+const tower = (x, w, h, base = 77) => `M${n(x - w / 2)} ${base}V${n(base - h * 0.42)}C${n(x - w / 2)} ${n(base - h * 0.72)} ${n(x - w * 0.12)} ${n(base - h * 0.86)} ${x} ${n(base - h)}C${n(x + w * 0.12)} ${n(base - h * 0.86)} ${n(x + w / 2)} ${n(base - h * 0.72)} ${n(x + w / 2)} ${n(base - h * 0.42)}V${base}Z`;
+const TOWERS = [[17, 17, 35, 0], [83, 17, 35, 0], [33.5, 19, 48, 1], [66.5, 19, 48, 1], [50, 24, 69, 2]];
+const BASE = `<rect x="5" y="80" width="90" height="6.5" rx="1.6"/>`;
+const sw = (c, op) => `<g fill="${c}">${TOWERS.map(([x, w, h, k]) => `<path fill-opacity="${op[k]}" d="${tower(x, w, h)}"/>`).join("")}${BASE}</g>`;
+// one color: no transparency, so each tower is cut free of the one in front of it
+const swMono = () => `<mask id="sw"><rect width="100" height="100" fill="#fff"/><path d="${tower(50, 24, 69)}" stroke="#000" stroke-width="5"/></mask><mask id="sw2"><rect width="100" height="100" fill="#fff"/><path d="${tower(50, 24, 69)}${tower(33.5, 19, 48)}${tower(66.5, 19, 48)}" stroke="#000" stroke-width="5"/></mask>`
+    + `<g fill="currentColor"><path mask="url(#sw2)" d="${tower(17, 17, 35)}${tower(83, 17, 35)}"/><path mask="url(#sw)" d="${tower(33.5, 19, 48)}${tower(66.5, 19, 48)}"/><path d="${tower(50, 24, 69)}"/>${BASE}</g>`;
+
+// F333: three B-Emblems, humankind, robotkind, naturekind. Each covers the left of the next, which leaves its "3".
+const K = 2.5, DX = 21.2, X0 = -5.2, Y0 = 50 - 11.06 * K;
+const heart = (i, extra) => `<path transform="translate(${n(X0 + DX * i)} ${n(Y0)}) scale(${K})" d="${EMBLEM}"${extra}/>`;
+const cut = (i) => `<mask id="h${i}"><rect width="100" height="100" fill="#fff"/>${heart(i - 1, ` stroke="#000" stroke-width="1.7" stroke-linejoin="round"`)}</mask>`;
+const f333 = (c) => cut(1) + cut(2) + `<g mask="url(#h2)">${heart(2, ` fill="${c[2]}"`)}</g><g mask="url(#h1)">${heart(1, ` fill="${c[1]}"`)}</g>${heart(0, ` fill="${c[0]}"`)}`;
+
+// TH: a T and an H, or three people: one with arms open, two holding hands
+const th = (c) => `<g fill="${c}"><circle cx="26.5" cy="16.5" r="7.5"/><circle cx="60" cy="16.5" r="7.5"/><circle cx="88" cy="16.5" r="7.5"/></g><path fill="none" stroke="${c}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" d="M9 36H44M26.5 36V85M60 36V85M88 36V85M60 57H88"/>`;
+
+// MA: the sign of Aquarius, or an M over an M
+const ma = (c) => `<path fill="none" stroke="${c}" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" d="M9 48L29.5 21L50 48L70.5 21L91 48M9 79L29.5 52L50 79L70.5 52L91 79"/>`;
+
+// sey: a ball, or an S: the seam runs from edge to edge
+const SEAM = "M98 34L88 24C67 4 22 15 28 37C33 54 67 46 72 63C78 85 33 96 12 76L2 66";
+const sey = (a, b) => `<mask id="s"><circle cx="50" cy="50" r="45" fill="#fff"/><path fill="none" stroke="#000" stroke-width="7" d="${SEAM}"/></mask><g mask="url(#s)"><rect width="100" height="100" fill="${b}"/><path fill="${a}" d="${SEAM}L-10 60V-10H110V34Z"/></g>`;
+
+export const LOGOS = {
+    siliconwat: { name: "Silicon Wat", light: sw("#e8590c", [0.45, 0.62, 0.94]), dark: sw("#ff9a4d", [0.5, 0.68, 0.96]), mono: swMono() },
+    factory333: { name: "Factory 333", light: f333(["#c1121f", "#1d4ed8", "#15803d"]), dark: f333(["#ef3e4a", "#4f7df5", "#2fae62"]), mono: f333(["currentColor", "currentColor", "currentColor"]) },
+    thonly: { name: "THonly", light: th("#0c8fd0"), dark: th("#38bdf8"), mono: th("currentColor") },
+    missaquarius: { name: "Miss Aquarius", light: ma("#46484f"), dark: ma("#f4f7ff"), mono: ma("currentColor") },
+    sey: { name: "sey", light: sey("#dc2f3c", "#8f0b16"), dark: sey("#f0515c", "#a81522"), mono: sey("currentColor", "currentColor") },
+};
+const svg = (name, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="${name}">${body}</svg>\n`;
+const files = new Map();
+for (const [id, l] of Object.entries(LOGOS)) for (const [k, sfx] of [["light", ""], ["dark", "-dark"], ["mono", "-mono"]]) {
+    // ids carry the file's name, so several logos can stand inline on one page
+    const s = svg(l.name, l[k].replace(/(id="|url\(#)([a-z0-9]+)/g, `$1${id}${sfx}-$2`));
+    files.set(`logos/${id}${sfx}.svg`, s); files.set(`site/public/logos/${id}${sfx}.svg`, s);
+}
+
+if (process.argv.includes("--check")) {
+    const bad = [...files].filter(([p, s]) => !existsSync(join(root, p)) || readFileSync(join(root, p), "utf8") !== s).map(([p]) => p);
+    if (bad.length) { console.error(`logos: not what scripts/logos.mjs draws: ${bad.join(", ")}`); process.exit(1); }
+    console.log(`logos: ${files.size} files are what scripts/logos.mjs draws`);
+} else {
+    for (const d of ["logos", "site/public/logos"]) mkdirSync(join(root, d), { recursive: true });
+    for (const [p, s] of files) writeFileSync(join(root, p), s);
+    console.log(`logos: wrote ${files.size} files`);
+}
+if (process.argv.includes("--png")) {
+    const tmp = mkdtempSync(join(tmpdir(), "logos-"));
+    for (const id of Object.keys(LOGOS)) for (const px of [512, 180]) {
+        const page = join(tmp, `${id}-${px}.html`), m = Math.round(px * 0.14);
+        writeFileSync(page, `<body style="margin:0;background:#fcfbfe"><img src="data:image/svg+xml;base64,${Buffer.from(files.get(`logos/${id}.svg`)).toString("base64")}" style="display:block;margin:${m}px;width:${px - 2 * m}px;height:${px - 2 * m}px">`);
+        execFileSync(process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--hide-scrollbars", `--user-data-dir=${tmp}/p`, `--window-size=${px},${px}`, `--screenshot=${join(root, `site/public/logos/${id}-${px}.png`)}`, `file://${page}`], { stdio: "ignore" });
+    }
+    console.log("logos: app icons written");
+}
