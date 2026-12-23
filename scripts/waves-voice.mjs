@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 await import(join(root, "site/public/miss-aquarius/waves.js"));
-const WORDS = "So my rule is plain: wherever I run a draw, I never pick the seed, never make it, and never roll it again.";
+const WORDS = "Hello. I'm Miss Aquarius, an AI. When I speak, these waves move with my voice. When I stop, they are still.";
 const b = execFileSync("ffmpeg", ["-v", "error", "-i", join(root, "site/public/miss-aquarius/voice.m4a"), "-ac", "1", "-ar", "24000", "-f", "f32le", "-"], { maxBuffer: 1 << 28 });
 const pcm = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 const out = JSON.stringify({ words: WORDS, loudness: WAVES.pack(WAVES.loudness(pcm, 24000)) }, null, 4) + "\n";
