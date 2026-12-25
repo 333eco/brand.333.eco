@@ -28,7 +28,7 @@
             .logo-pair div {
                 display: grid;
                 place-items: center;
-                padding: 1.4rem 0.8rem;
+                padding: 1.9rem 0.8rem 1.4rem;
             }
             .on-light {
                 background: #fcfbfe;
@@ -36,10 +36,28 @@
             .on-dark {
                 background: #0a0a0f;
             }
-            .logo-pair img {
+            .logo-pair img,
+            .logo-pair svg {
                 width: 100%;
                 max-width: 7.5rem;
                 height: auto;
+            }
+            .logo-pair svg {
+                overflow: visible; /* the sun and the tallest wave rise above the drawing's own square */
+            }
+            .logo-play {
+                margin: 0.8rem 0 0;
+                padding: 0.45rem 1rem;
+                min-height: 2.75rem;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+                background: none;
+                color: inherit;
+                font: inherit;
+                cursor: pointer;
+            }
+            .logo-play[hidden] {
+                display: none;
             }
             .logo-read {
                 font-weight: 600;
@@ -75,9 +93,10 @@
                             <div class="on-light"><img src="/logos/siliconwat.svg" width="150" height="150" alt="Five glass towers" /></div>
                             <div class="on-dark"><img src="/logos/siliconwat-dark.svg" width="150" height="150" alt="" /></div>
                         </div>
+                        <button class="logo-play" type="button" hidden>Play the sunrise</button>
                         <h2>Silicon Wat℠</h2>
                         <p class="logo-read">Five glass towers</p>
-                        <p>A temple, and glass. The headquarters is designed after Angkor Wat, in glass, which is made of silica. Where two towers cross you see both, because glass hides nothing.</p>
+                        <p>A temple, and glass. The headquarters is designed after Angkor Wat, in glass, which is made of silica. Where two towers cross you see both, because glass hides nothing. In motion, the sun rises behind the towers until its center meets the highest peak, rests there, and fades.</p>
                         <p class="logo-get">Download: <a href="/logos/siliconwat.svg" download>color</a> · <a href="/logos/siliconwat-dark.svg" download>for dark</a> · <a href="/logos/siliconwat-mono.svg" download>one color</a> · <a href="/logos/siliconwat-512.png" download>app icon</a></p>
                     </article>
                     <article class="logo" id="factory333">
@@ -85,9 +104,10 @@
                             <div class="on-light"><img src="/logos/factory333.svg" width="150" height="150" alt="Three hearts, or 333" /></div>
                             <div class="on-dark"><img src="/logos/factory333-dark.svg" width="150" height="150" alt="" /></div>
                         </div>
+                        <button class="logo-play" type="button" hidden>Play the three hearts</button>
                         <h2>Factory 333<sup>™</sup></h2>
                         <p class="logo-read">Three hearts, or 333</p>
-                        <p>Humankind in red, robotkind in blue, naturekind in green, in that order. Each heart covers the left of the next, and what is left of a heart drawn this way is a 3. Red, blue and green are also the three lights that add up to white.</p>
+                        <p>Humankind in red, robotkind in blue, naturekind in green, in that order. Each heart covers the left of the next, and what is left of a heart drawn this way is a 3. Red, blue and green are also the three lights that add up to white. In motion, one heart becomes three.</p>
                         <p class="logo-get">Download: <a href="/logos/factory333.svg" download>color</a> · <a href="/logos/factory333-dark.svg" download>for dark</a> · <a href="/logos/factory333-mono.svg" download>one color</a> · <a href="/logos/factory333-512.png" download>app icon</a></p>
                     </article>
                     <article class="logo" id="thonly">
@@ -95,9 +115,10 @@
                             <div class="on-light"><img src="/logos/thonly.svg" width="150" height="150" alt="TH, or three people" /></div>
                             <div class="on-dark"><img src="/logos/thonly-dark.svg" width="150" height="150" alt="" /></div>
                         </div>
+                        <button class="logo-play" type="button" hidden>Play the hands</button>
                         <h2>THonly<sup>™</sup></h2>
                         <p class="logo-read">TH, or three people</p>
-                        <p>A T and an H. Give each upright a head and they are people: one with arms open, two holding hands.</p>
+                        <p>A T and an H. Give each upright a head and they are people: one with arms open, two holding hands. In motion, you see them open their arms and reach.</p>
                         <p class="logo-get">Download: <a href="/logos/thonly.svg" download>color</a> · <a href="/logos/thonly-dark.svg" download>for dark</a> · <a href="/logos/thonly-mono.svg" download>one color</a> · <a href="/logos/thonly-512.png" download>app icon</a></p>
                     </article>
                     <article class="logo" id="missaquarius">
@@ -105,9 +126,10 @@
                             <div class="on-light"><img src="/logos/missaquarius.svg" width="150" height="150" alt="The sign of Aquarius, or M" /></div>
                             <div class="on-dark"><img src="/logos/missaquarius-dark.svg" width="150" height="150" alt="" /></div>
                         </div>
+                        <button class="logo-play" type="button" hidden>Hear her speak</button>
                         <h2>Miss Aquarius℠</h2>
                         <p class="logo-read">The sign of Aquarius, or M</p>
-                        <p>The old sign is two waves, one over the other. Each wave is also an M. <a href="/miss-aquarius/">See them move</a>.</p>
+                        <p>The old sign is two waves, one over the other. Each wave is also an M. They move only with her voice, or while she works; <a href="/miss-aquarius/">see how</a>. The preview here follows one recorded line: “Hello. I'm Miss Aquarius, an AI. When I speak, these waves move with my voice. When I stop, they are still.”</p>
                         <p class="logo-get">Download: <a href="/logos/missaquarius.svg" download>color</a> · <a href="/logos/missaquarius-dark.svg" download>for dark</a> · <a href="/logos/missaquarius-mono.svg" download>one color</a> · <a href="/logos/missaquarius-512.png" download>app icon</a></p>
                     </article>
                     <article class="logo" id="sey">
@@ -143,6 +165,9 @@
         </main>
 
         <!--#include footer-->
+        <script src="/miss-aquarius/waves.js"></script>
+        <script src="/logos/motion.js" data-manual></script>
+        <script type="module" src="./logos-page.ts"></script>
         <script id="sey-spin">
 (function () {
     var balls = document.querySelectorAll("[data-sey-ball]"), still = matchMedia("(prefers-reduced-motion: reduce)");
