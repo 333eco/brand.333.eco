@@ -25,7 +25,7 @@
   function see(f) { const r = room(); if (f.x * s + tx < r.x || (f.x + f.w) * s + tx > r.x + r.w || f.y * s + ty < r.y || f.y * s + ty > r.y + r.h - 80) { tx = r.x + (r.w - f.w * s) / 2 - f.x * s; ty = r.y + 80 - f.y * s; apply(); } }
 
   function show(gid) {
-    cur = data.g.find((g) => g.id === gid) || data.g[0]; busy = 0; world.textContent = "";
+    cur = data.g.find((g) => g.id === gid) || data.g.find((g) => g.p.includes(gid)) || data.g[0]; busy = 0; world.textContent = "";
     frames = cur.b.map(([href, title, x, y, w, h]) => {
       const el = d.createElement("a"), cap = d.createElement("span"); el.className = "frame"; el.href = href; el.target = "_blank"; el.rel = "noopener"; el.draggable = false;
       el.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; cap.className = "cap"; cap.textContent = title; el.append(cap); world.append(el);

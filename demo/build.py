@@ -207,7 +207,7 @@ def wall():
             x1, y1 = min(b["x"] for b in mine), min(b["y"] for b in mine)
             items += [[b["href"] + "?v=" + h8(b["path"]), b["title"], b["x"] - x1, b["y"] - y1 + y0, b["w"], b["h"]] for b in sorted(mine, key=lambda b: (b["y"], b["x"]))]
             y0 = max(i[3] + i[5] for i in items) + 400
-        data.append({"id": gr["id"], "name": gr["name"], "n": len(gr["rows"]), "b": items})
+        data.append({"id": gr["id"], "name": gr["name"], "p": gr["pages"], "n": len(gr["rows"]), "b": items})
     ui = {k: W[k] for k in ("back", "fit", "zin", "zout", "wall_how", "groups")}
     js = json.dumps({"g": data, "w": ui}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return f"""<!doctype html>
