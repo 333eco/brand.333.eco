@@ -22,15 +22,17 @@
   if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { away = !e.isIntersecting; show(); }).observe(hero);
 
   let mine = false; // did this page push the sheet's address? then closing goes Back; a shared link to a sheet only clears it
+  const here = () => location.hash.length > 1 && d.getElementById(location.hash.slice(1)); // a sheet, or a part inside one
   const sync = () => {
-    const want = location.hash.slice(1), now = d.querySelector("dialog[open]"), dlg = want && d.getElementById(want);
-    if (now && now.id !== want) now.close();
-    if (dlg && dlg.tagName === "DIALOG" && !dlg.open) { dlg.showModal(); dlg.scrollTop = 0; }
+    const at = here(), dlg = at && at.closest("dialog"), now = d.querySelector("dialog[open]");
+    if (now && now !== dlg) now.close();
+    if (dlg && !dlg.open) { dlg.showModal(); dlg.scrollTop = 0; }
+    if (dlg && at !== dlg) at.scrollIntoView();
   };
   $(".card").forEach((a) => a.addEventListener("click", () => { mine = true; }));
   $("dialog").forEach((x) => {
     x.addEventListener("click", (e) => { if (e.target === x || e.target.closest("[data-close]")) x.close(); });
-    x.addEventListener("close", () => { if (location.hash.slice(1) !== x.id) return; if (mine) { mine = false; history.back(); } else history.replaceState(null, "", location.pathname + location.search); });
+    x.addEventListener("close", () => { const at = here(); if (!at || at.closest("dialog") !== x) return; if (mine) { mine = false; history.back(); } else history.replaceState(null, "", location.pathname + location.search); });
   });
   addEventListener("hashchange", sync); sync();
 })();

@@ -15,6 +15,8 @@ header { position: fixed; z-index: 5; inset: 10px 10px auto; display: grid; grid
 .tab { flex: none; scroll-snap-align: start; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--ink-dim); white-space: nowrap; }
 .tab span { font-weight: 400; margin-left: 4px; }
 .tab[aria-current] { background: var(--c1); color: var(--t1); }
+.tab[hidden] { display: none; } .tab.sub[aria-current] { background: var(--surface); color: var(--ink); font-weight: 600; }
+.sec { position: absolute; left: 6px; margin: 0; font-size: 44px; font-weight: 600; letter-spacing: -.015em; line-height: 1.4; white-space: nowrap; }
 #stage { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; background: radial-gradient(circle, var(--line) 1.4px, transparent 1.6px) 0 0 / 28px 28px; }
 #stage.drag { cursor: grabbing; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
@@ -29,6 +31,7 @@ header { position: fixed; z-index: 5; inset: 10px 10px auto; display: grid; grid
   header { inset: 14px auto 14px 14px; width: 280px; grid-template: "b l" 52px "t t" 1fr / 1fr auto; padding: 10px 12px 10px 18px; }
   #tabs { flex-direction: column; align-self: stretch; overflow: hidden auto; margin: 8px -12px 0 -18px; padding: 4px 10px; -webkit-mask: none; mask: none; scrollbar-width: thin; min-height: 0; scroll-snap-type: none; }
   .tab { white-space: normal; text-align: left; padding: 9px 12px; border-radius: 16px; display: flex; justify-content: space-between; gap: 10px; line-height: 1.4; }
+  .tab.sub { margin-left: 14px; }
   .hint { left: 308px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

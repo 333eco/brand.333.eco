@@ -73,6 +73,7 @@ def clean(t):
 
 groups, used = [], set()
 for gr in S.get("groups") or [{"id": k.replace("/", "-"), "pages": [k], "name": {"en": v, "km": v}} for k, v in pages.items()]:
+    if gr.get("parts"): gr = dict(gr, pages=[p for x in gr["parts"] for p in x["pages"]])  # a subdomain, and the things on it
     for p in gr["pages"]:
         if p not in pages: die("demo.json: group %s names a page no canvas has: %s" % (gr["id"], p))
         if p in used: die("demo.json: page %s is in two groups" % p)
@@ -83,7 +84,8 @@ for gr in S.get("groups") or [{"id": k.replace("/", "-"), "pages": [k], "name": 
             key = (p, b["stem"], b["wide"]); r = rows.setdefault(key, [])
             if any((o["km"], o["night"]) == (b["km"], b["night"]) for o in r): r = rows.setdefault(key + (b["href"],), [])
             r.append(b)
-    groups.append(dict(gr, rows=list(rows.values()), boards=[b for r in rows.values() for b in r]))
+    parts = [dict(x, rows=[r for k, r in rows.items() if k[0] in x["pages"]]) for x in gr.get("parts") or [{"pages": gr["pages"]}]]
+    groups.append(dict(gr, parts=parts, rows=[r for x in parts for r in x["rows"]], boards=[b for x in parts for r in x["rows"] for b in r]))
 if set(pages) - used: die("demo.json: no group shows these pages: " + ", ".join(sorted(set(pages) - used)))
 
 # ── covers: a small picture of the real drawing, stamped with what it was taken from ──
@@ -94,7 +96,9 @@ def deps(b):
     return m.hexdigest()[:12]
 by = {b["href"]: b for b in boards}
 def picks(gr, km):
-    want = gr.get("covers") or [r[0]["href"] for r in gr["rows"] if not r[0]["wide"] and "STALE" not in r[0]["title"]][:3] or [gr["boards"][0]["href"]]
+    good = lambda rows: [r[0]["href"] for r in rows if not r[0]["wide"] and "STALE" not in r[0]["title"]]
+    lead = [h for x in gr.get("parts", []) for h in good(x["rows"])[:1]] if len(gr.get("parts", [])) > 1 else []  # one from each part first
+    want = gr.get("covers") or (lead + [h for h in good(gr["rows"]) if h not in lead])[:max(3, min(4, len(lead)))] or [gr["boards"][0]["href"]]
     out = []
     for f in want:
         if f not in by: die("demo.json: a cover names a board no canvas has: " + f)
@@ -136,7 +140,7 @@ def page(lg):
     linked = []
     def link(b): linked.append(b["href"]); return "%s%s?v=%s&amp;w=%d" % (up, esc(b["href"]), h8(b["path"]), b["w"])
     cards, sheets = [], []
-    total = len(groups); fill = {1: ["full"], 2: ["half", "half"], 4: ["half"] * 4}.get(total)
+    ids = {gr["id"] for gr in groups}; total = len(groups); fill = {1: ["full"], 2: ["half", "half"], 4: ["half"] * 4}.get(total)
     if not fill:
         pat = ["big", "", "", "", "", "", "big", "", "", ""]
         fill = [pat[i % 10] for i in range(total)]
@@ -147,18 +151,22 @@ def page(lg):
         n = len(gr["rows"]); count = esc(W["screen"][lg] if n == 1 else W["screens"][lg] % n)
         P_ = picks(gr, km)[:4 if fill[i] in ("big", "full") else 3]
         shots = "".join('<img src="%s%s" width="390" height="800" alt="" loading="lazy">' % (up, cov(b)) for b in P_)
-        name, say = marks(pick(gr["name"])), esc(pick(gr["say"])) if gr.get("say") else ""
+        name, many = marks(pick(gr["name"])), len(gr["parts"]) > 1
+        line = lambda x: ("<strong>%s</strong> " % marks(pick(x["name"])) if x.get("name") else "") + (esc(pick(x["say"])) if x.get("say") else "")
+        say = " · ".join('<span class="nb">%s</span>' % marks(pick(x["name"])) for x in gr["parts"]) if many else esc(pick(gr["say"])) if gr.get("say") else line(gr["parts"][0])
         cards.append('<a class="card k%d %s" href="#%s"><span class="fan n%d">%s</span><span class="t"><span class="count">%s</span><b>%s</b>%s</span></a>' % (3 if total == 1 else i % 4 + 1, fill[i], gr["id"], len(P_), shots, count, name, "<i>%s</i>" % say if say else ""))
-        rows = []
+        rows, starts_at = [], {id(x["rows"][0]): x for x in gr["parts"]} if many else {}
         for r in gr["rows"]:
+            x = starts_at.get(id(r))
+            if x: rows.append('%s<h3%s>%s</h3>%s<ul>' % ("</ul>" if rows else "", "" if x["pages"][0] in ids else ' id="%s"' % x["pages"][0], marks(pick(x["name"])), "<p>%s</p>" % esc(pick(x["say"])) if x.get("say") else ""))
             r = sorted(r, key=lambda b: (b["night"], b["km"] != km)); b = r[0]
             code, title, note = clean(next((o for o in r if not o["km"] and not o["night"]), b)["title"])
             only = "" if b["km"] == km and not b["night"] else '<span class="tag">%s</span>' % esc(tag(b, lg))
             chips = "".join('<a class="chip" href="%s"%s aria-label="%s">%s</a>' % (link(o), ' lang="km"' if o["km"] else "", esc("%s, %s" % (title, tag(o, lg))), esc(tag(o, lg))) for o in r[1:])
             rows.append('<li><a class="go" href="%s" lang="en">%s<span>%s%s</span></a>%s%s%s</li>' % (link(b), '<span class="code">%s</span>' % esc(code) if code else "", esc(title), '<small>%s</small>' % esc("Stale: " + note) if note else "", only, '<span class="tag">%s</span>' % w("computer") if b["wide"] else "", chips))
         extra = "".join('<a class="proto" href="%s%s"><span><b>%s</b><i>%s</i></span>%s</a>' % (up, esc(x["href"]), esc(pick(x["name"])), esc(pick(x["say"])), ARROW) for x in gr.get("links", []))
-        sheets.append('<dialog id="%s" aria-labelledby="h-%s"><div class="sheet"><div class="top"><div><h2 id="h-%s">%s</h2>%s</div><button type="button" class="x" data-close aria-label="%s"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>%s<a class="onwall" href="%swall.html#%s">%s%s</a><ul>%s</ul></div></dialog>'
-                      % (gr["id"], gr["id"], gr["id"], name, "<p>%s</p>" % say if say else "", w("close"), extra, up, gr["id"], w("on_wall"), ARROW, "".join(rows)))
+        sheets.append('<dialog id="%s" aria-labelledby="h-%s"><div class="sheet"><div class="top"><div><h2 id="h-%s">%s</h2>%s</div><button type="button" class="x" data-close aria-label="%s"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>%s<a class="onwall" href="%swall.html#%s">%s%s</a>%s</ul></div></dialog>'
+                      % (gr["id"], gr["id"], gr["id"], name, "<p>%s</p>" % say if say and not many else "", w("close"), extra, up, gr["id"], w("on_wall"), ARROW, ("" if many else "<ul>") + "".join(rows)))
     if sorted(linked) != sorted(b["href"] for b in boards): die("the %s page links %d boards, the canvases hold %d" % (lg, len(linked), len(boards)))
     first = S.get("start")
     starts = ('<a class="start proto1" href="%s%s"><span class="eyebrow">%s</span><b>%s</b><i>%s</i><span class="cta">%s</span></a>' % (up, esc(first["href"]), w("start"), esc(pick(first["name"])), esc(pick(first["say"])), ARROW) if first else "")
@@ -201,13 +209,15 @@ def page(lg):
 def wall():
     data = []
     for gr in groups:
-        y0, items = 0, []
+        many = len(gr["parts"]) > 1; head = 150 if many else 0; y0, items, secs = head, [], []
         for p in gr["pages"]:
+            x = next((x for x in gr["parts"] if many and x["pages"][0] == p), None)
+            if x: secs.append([p, x["name"], y0 - head, len(x["rows"])])
             mine = [b for b in gr["boards"] if b["page"] == p]
             x1, y1 = min(b["x"] for b in mine), min(b["y"] for b in mine)
             items += [[b["href"] + "?v=" + h8(b["path"]), b["title"], b["x"] - x1, b["y"] - y1 + y0, b["w"], b["h"]] for b in sorted(mine, key=lambda b: (b["y"], b["x"]))]
-            y0 = max(i[3] + i[5] for i in items) + 400
-        data.append({"id": gr["id"], "name": gr["name"], "p": gr["pages"], "n": len(gr["rows"]), "b": items})
+            y0 = max(i[3] + i[5] for i in items) + 250 + head
+        data.append({"id": gr["id"], "name": gr["name"], "p": gr["pages"], "n": len(gr["rows"]), "s": secs, "b": items})
     ui = {k: W[k] for k in ("back", "fit", "zin", "zout", "wall_how", "groups")}
     js = json.dumps({"g": data, "w": ui}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     return f"""<!doctype html>

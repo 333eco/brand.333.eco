@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The covers: a small picture of each drawing the front page shows, taken from the drawing itself; then og.png, the front page's own first panel.
 //   node kit/shots.mjs [--all] [--og]     only covers whose drawing changed; --all retakes every one; --og retakes the preview picture alone
-import { createRequire } from "node:module"; import { execFileSync } from "node:child_process"; import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path"; import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module"; import { execFile, execFileSync } from "node:child_process"; import { promisify } from "node:util"; import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const KIT = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(KIT), LH = path.join(os.homedir(), ".local/lib/node_modules/lighthouse");
 const puppeteer = createRequire(path.join(LH, "package.json"))("puppeteer-core"), args = process.argv.slice(2);
 const want = JSON.parse(execFileSync("python3", [path.join(KIT, "build.py"), "--covers"], { encoding: "utf8", maxBuffer: 1e8 }));
@@ -13,12 +13,19 @@ const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURICompo
 await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); const at = `http://127.0.0.1:${srv.address().port}/`;
 const br = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, args: ["--no-first-run", "--hide-scrollbars"] });
 const failed = [];
+// Every picture made here says in its own file what it is (/media), under the register row demo.json names. No row, or no stamper: it says so.
+const SITE = JSON.parse(fs.readFileSync(path.join(ROOT, "demo.json"), "utf8")), STAMP = process.env.MA_STAMP || path.join(os.homedir(), "Desktop/MA/.claude/skills/media/scripts/stamp.py");
+const run = promisify(execFile), canStamp = SITE.media && fs.existsSync(STAMP); let unstamped = 0;
+async function stamp(f, source, note) {
+  if (!canStamp) { unstamped++; return; }
+  await run("python3", [STAMP, path.join(ROOT, f), "--source", source, "--rights", "reserved", "--credit", SITE.media.credit, "--depicts", "no identifiable person", "--consent", "n/a", "--disclosure", `https://${SITE.host}/`, "--register", SITE.media.register, "--note", note]);
+}
 async function take(pg, m) {
   const k = m.w / 390, h = Math.round(800 * k); // a computer-wide drawing is shot whole and shrunk to the same picture
   await pg.setViewport({ width: m.w, height: h, deviceScaleFactor: 1 / k });
   const r = await pg.goto(at + m.href, { waitUntil: "load", timeout: 20000 }); if (!r.ok()) throw new Error("HTTP " + r.status());
   await pg.evaluate(() => Promise.race([document.fonts.ready, new Promise((ok) => setTimeout(ok, 4000))])); await new Promise((ok) => setTimeout(ok, 150));
-  await pg.screenshot({ path: path.join(ROOT, m.cover), type: "webp", quality: 80 }); have[m.cover] = m.deps;
+  await pg.screenshot({ path: path.join(ROOT, m.cover), type: "webp", quality: 80 }); await stamp(m.cover, "screen", "A picture of one of this site's own drawings."); have[m.cover] = m.deps;
 }
 try {
   const q = [...todo];
@@ -31,7 +38,7 @@ try {
     const pg = await br.newPage(); await pg.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]); await pg.setViewport({ width: 1200, height: 630 });
     await pg.setRequestInterception(true); pg.on("request", (r) => (/analytics\.js/.test(r.url()) ? r.abort() : r.continue()));
     await pg.goto(at + "index.html", { waitUntil: "networkidle0", timeout: 30000 }); await pg.evaluate(async () => { document.documentElement.setAttribute("data-og", ""); await document.fonts.ready; }); await new Promise((ok) => setTimeout(ok, 300));
-    await pg.screenshot({ path: path.join(ROOT, "og.png") }); execFileSync("python3", [path.join(KIT, "build.py")], { stdio: "inherit" });
+    await pg.screenshot({ path: path.join(ROOT, "og.png") }); await stamp("og.png", "drawn", "Drawn by this site's own code; no AI picture."); execFileSync("python3", [path.join(KIT, "build.py")], { stdio: "inherit" });
   }
-  console.log(`covers: ${todo.length} taken, ${want.length} in all`);
+  console.log(`covers: ${todo.length} taken, ${want.length} in all${unstamped ? ` · ⚠️ ${unstamped} NOT stamped (demo.json media, or ${STAMP})` : ""}`);
 } finally { await br.close(); srv.close(); }
