@@ -4,7 +4,7 @@ Copies what the kit borrows (the neutrals from css/tokens.css, the bodies' logos
 The kit has its OWN version and lock: it is not in brand.lock or the npm package, so a change here asks nothing of a live site."""
 import hashlib, json, pathlib, re, sys
 HERE = pathlib.Path(__file__).resolve().parent; TOP = HERE.parent; CHECK = "--check" in sys.argv
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 FILES = ["art.py", "build.py", "check.py", "logo-motion.js", "logos.json", "shell.css", "shell.js", "shots.mjs", "tokens.json", "wall.css", "wall.js", "words.json"]
 css = (TOP / "css/tokens.css").read_text(); tok = lambda k: re.search(r"^\s*--%s:\s*([^;]+);" % k, css, re.M)[1].strip()
 tokens = {t: {k: tok("%s-%s" % (t, k)) for k in ("bg", "ink", "ink-dim")} for t in "ld"}

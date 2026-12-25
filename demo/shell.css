@@ -108,7 +108,7 @@ footer { display: flex; flex-direction: column; align-items: flex-start; gap: 20
 }
 @media (min-width: 1160px) {
   .strip { left: 46%; } .two .strip { left: 60%; } .two .say2 { width: 50%; } .hero { min-height: 700px; } .on-wide { position: absolute; inset: 0; height: 100%; }
-  .say { padding: 64px 0 0 60px; width: 41%; } .say p { font-size: 20px; line-height: 1.5; } :lang(km) .say p { font-size: 16px; line-height: 1.8; }
+  .say { padding: 64px 0 0 60px; width: 39%; } .say p { font-size: 20px; line-height: 1.5; } :lang(km) .say p { font-size: 16px; line-height: 1.8; }
 }
 @media (hover: hover) { .card:hover .fan img { translate: 0 -8px; } .fan img { transition: translate .35s ease; } }
 
