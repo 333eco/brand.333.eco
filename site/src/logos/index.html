@@ -112,12 +112,12 @@
                     </article>
                     <article class="logo" id="sey">
                         <div class="logo-pair">
-                            <div class="on-light"><img src="/logos/sey.svg" width="150" height="150" alt="A ball, or an S" /></div>
-                            <div class="on-dark"><img src="/logos/sey-dark.svg" width="150" height="150" alt="" /></div>
+                            <div class="on-light"><img data-sey-ball src="/logos/sey.svg" width="150" height="150" alt="A ball, or an S" /></div>
+                            <div class="on-dark"><img data-sey-ball src="/logos/sey-dark.svg" width="150" height="150" alt="" /></div>
                         </div>
                         <h2>sey</h2>
                         <p class="logo-read">A ball, or an S</p>
-                        <p>The seam that runs around the ball is the first letter of the game.</p>
+                        <p>The seam that runs around the ball is the first letter of the game. On screen it spins and stops at a different angle each time, because in sey nobody can tell who is next.</p>
                         <p class="logo-get">Download: <a href="/logos/sey.svg" download>color</a> · <a href="/logos/sey-dark.svg" download>for dark</a> · <a href="/logos/sey-mono.svg" download>one color</a> · <a href="/logos/sey-512.png" download>app icon</a></p>
                     </article>
                     </div>
@@ -143,5 +143,31 @@
         </main>
 
         <!--#include footer-->
+        <script id="sey-spin">
+(function () {
+    var balls = document.querySelectorAll("[data-sey-ball]"), still = matchMedia("(prefers-reduced-motion: reduce)");
+    if (!balls.length || !balls[0].animate || still.matches) return;
+    var at = 0, busy = false, key = "sey-ball";
+    try { at = Number(sessionStorage.getItem(key)) || 0; } catch (e) {}
+    function pose(d) { balls.forEach(function (b) { b.style.transform = "rotate(" + d + "deg)"; }); }
+    function spin() {
+        if (busy || still.matches) return;
+        busy = true;
+        var r = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296, from = at, to = from - 720 - 30 - r * 300;
+        at = to % 360;
+        try { sessionStorage.setItem(key, String(at)); } catch (e) {}
+        pose(at);
+        balls.forEach(function (b, i) {
+            var a = b.animate([{ transform: "rotate(" + from + "deg)" }, { transform: "rotate(" + to + "deg)" }], { duration: 2200, easing: "cubic-bezier(.15,.6,.2,1)" });
+            if (!i) a.onfinish = a.oncancel = function () { busy = false; };
+        });
+    }
+    pose(at);
+    balls.forEach(function (b) { b.addEventListener("pointerenter", spin); });
+    if (!window.IntersectionObserver) return spin();
+    var seen = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { seen.disconnect(); spin(); } }, { threshold: 0.6 });
+    seen.observe(balls[0]);
+})();
+</script>
     </body>
 </html>
