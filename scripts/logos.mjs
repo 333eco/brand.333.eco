@@ -36,9 +36,9 @@ const th = (c) => `<g fill="${c}"><circle cx="26.5" cy="16.5" r="7.5"/><circle c
 // MA: the sign of Aquarius, or an M over an M
 const ma = (c) => `<path fill="none" stroke="${c}" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" d="M9 48L29.5 21L50 48L70.5 21L91 48M9 79L29.5 52L50 79L70.5 52L91 79"/>`;
 
-// sey: a ball, or an S: the seam runs from edge to edge
-const SEAM = "M98 34L88 24C67 4 22 15 28 37C33 54 67 46 72 63C78 85 33 96 12 76L2 66";
-const sey = (a, b) => `<mask id="s"><circle cx="50" cy="50" r="45" fill="#fff"/><path fill="none" stroke="#000" stroke-width="7" d="${SEAM}"/></mask><g mask="url(#s)"><rect width="100" height="100" fill="${b}"/><path fill="${a}" d="${SEAM}L-10 60V-10H110V34Z"/></g>`;
+// sey: a ball, or an S: the seam runs from edge to edge, and leaves along the rim (tangent to it), so neither half has a corner (founder 2026-12-24)
+const SEAM = "M100.36 46.57L95.58 33.41C82.92 -1.36 20.75 12.35 28 37C33 54 67 46 72 63C79.25 87.65 17.08 101.36 4.42 66.59L-0.36 53.43";
+const sey = (a, b) => `<mask id="s"><circle cx="50" cy="50" r="45" fill="#fff"/><path fill="none" stroke="#000" stroke-width="7" d="${SEAM}"/></mask><g mask="url(#s)"><rect width="100" height="100" fill="${b}"/><path fill="${a}" d="${SEAM}L-10 60V-10H110V46.57Z"/></g>`;
 
 export const LOGOS = {
     siliconwat: { name: "Silicon Wat", light: sw("#e8590c", [0.45, 0.62, 0.94]), dark: sw("#ff9a4d", [0.5, 0.68, 0.96]), mono: swMono() },
