@@ -44,3 +44,17 @@ site/public/logos/thonly-512.png
 site/public/logos/thonly-dark.svg
 site/public/logos/thonly-mono.svg
 site/public/logos/thonly.svg
+# HeartBank®'s heart in each domain's color, no ground, and this site's own tab icon: the B-Emblem path drawn by scripts/logos.mjs, the same reason.
+logos/heartbank-blue-dark.svg
+logos/heartbank-blue.svg
+logos/heartbank-gold-dark.svg
+logos/heartbank-gold.svg
+logos/heartbank-green-dark.svg
+logos/heartbank-green.svg
+logos/heartbank-orange-dark.svg
+logos/heartbank-orange.svg
+logos/heartbank-purple-dark.svg
+logos/heartbank-purple.svg
+logos/heartbank-red-dark.svg
+logos/heartbank-red.svg
+site/public/icon.svg

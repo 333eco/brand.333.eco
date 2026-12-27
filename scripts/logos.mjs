@@ -4,12 +4,14 @@
 //   node scripts/logos.mjs            write
 //   node scripts/logos.mjs --check    exit 1 if any file is not what this draws
 //   node scripts/logos.mjs --png      also the app icons, 512 and 180 px (headless Chrome)
+//   node scripts/logos.mjs --social   ONLY the profile pictures, logos/social/<name>.png, 1024 px square (headless Chrome); every site's APP ICON too (2026-12-26)
 // ⭐ Each is BISTABLE, as the B-Emblem is (a heart and a B): two readings of one drawing. H3 keeps the B-Emblem (emblem/).
 // ⛔ These are marks: NOTICE, not the Apache License, says what may be done with them.
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { promisify } from "node:util";
 
 const root = new URL("..", import.meta.url).pathname;
 const EMBLEM = readFileSync(join(root, "emblem/emblem.path.txt"), "utf8").trim();
@@ -53,6 +55,46 @@ for (const [id, l] of Object.entries(LOGOS)) for (const [k, sfx] of [["light", "
     // ids carry the file's name, so several logos can stand inline on one page
     const s = svg(l.name, l[k].replace(/(id="|url\(#)([a-z0-9]+)/g, `$1${id}${sfx}-$2`));
     files.set(`logos/${id}${sfx}.svg`, s); files.set(`site/public/logos/${id}${sfx}.svg`, s);
+}
+
+// HeartBank's heart in a domain's color, on no ground: the browser TAB icon (founder 2026-12-26: "browser tab icons get the svg versions (for the transparent
+// background)"). One heart, six colors: gold .org · purple .com · blue .net and 333.eco · orange .me · red .us · green .ceo (data/tlds.json; light, dark).
+const HEARTS = { gold: ["#9a6f0b", "#f0b429"], purple: ["#632b94", "#a87cd3"], blue: ["#0f52ba", "#4e8ef1"], orange: ["#c95103", "#f16104"], red: ["#c8102e", "#f25972"], green: ["#15803d", "#2fae62"] };
+for (const [k, [light, dark]] of Object.entries(HEARTS)) for (const [c, sfx] of [[light, ""], [dark, "-dark"]])
+    files.set(`logos/heartbank-${k}${sfx}.svg`, svg("HeartBank", `<path fill="${c}" transform="translate(50 50) scale(4.7) translate(-12.7237 -11.2776)" d="${EMBLEM}"/>`));
+
+// Profile pictures for social accounts, and every site's app icon: the same drawings, white on the body's color (HeartBank's in gold), sized to survive a round crop. Factory 333
+// needs its three colors, so it takes the dark-ground drawing on night. r = how far the farthest ink may sit from the center
+// (0.5 is the edge of the circle); [cx, cy, reach] = where the ink's center is in the drawing, and its farthest point from there.
+// HeartBank's is the Heart of Gold (founder 2026-12-24: "make gold the default for 'heart of gold'"): the heart itself is gold.
+// ⛔ THonly's is an app icon ONLY: the founder's portrait is always the picture on the @thonly accounts and on thonly.org (his word, same day).
+// A HeartBank site wears its own domain's heart (founder 2026-12-26: "the heart color differs per our domain ruling"); the ground is one for all six.
+const hb = (id, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient><path fill="url(#${id})" d="${EMBLEM}"/>`;
+const NIGHT = ["#5a4a80", "#2f2450", "#181030"], HB_AT = { at: [12, 12, 11.5], r: 0.345, ground: NIGHT };
+const SOCIAL = {
+    heartbank: { art: hb("gold", ["#ffdf7a", "#f3b62b", "#d8920c"]), ...HB_AT },
+    "heartbank-purple": { art: hb("purple", ["#dcbcff", "#a45fe8", "#7429b5"]), ...HB_AT },
+    "heartbank-blue": { art: hb("blue", ["#93c8ff", "#3d86f5", "#0f52ba"]), ...HB_AT },
+    "heartbank-orange": { art: hb("orange", ["#ffba73", "#f77a1c", "#c95103"]), ...HB_AT },
+    "heartbank-red": { art: hb("red", ["#ff929f", "#e6344c", "#b00f29"]), ...HB_AT },
+    "heartbank-green": { art: hb("green", ["#86e5ac", "#27ab5e", "#0f7a3d"]), ...HB_AT },
+    thonly: { art: th("#fff"), at: [50.6, 49.4, 57.5], r: 0.385, ground: ["#3cc0fa", "#0c8fd0", "#05619c"] },
+    siliconwat: { art: sw("#fff", [0.5, 0.68, 1]), at: [50, 53, 56], r: 0.405, ground: ["#ff9838", "#ec640f", "#bd3d04"] },
+    factory333: { art: LOGOS.factory333.dark, at: [47.8, 51.2, 48.5], r: 0.405, ground: ["#535a80", "#2a2f4a", "#171a2b"] },
+    missaquarius: { art: ma("#f4f7ff"), at: [50, 50, 55.5], r: 0.385, ground: ["#7b7f8c", "#4a4d57", "#26282f"] },
+    sey: { art: LOGOS.sey.mono, at: [50, 50, 45], r: 0.325, ground: ["#f0515c", "#cf2130", "#8f0b16"] },
+};
+if (process.argv.includes("--social")) {
+    const tmp = mkdtempSync(join(tmpdir(), "social-")), px = 1024;
+    mkdirSync(join(root, "logos/social"), { recursive: true });
+    await Promise.all(Object.entries(SOCIAL).map(async ([id, { art, at: [cx, cy, reach], r, ground: [hi, mid, lo] }]) => {
+        const k = (r * px) / reach;
+        const page = join(tmp, `${id}.html`);
+        writeFileSync(page, `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${px} ${px}" style="display:block;color:#fff"><defs><radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="${px * 0.3}" cy="${px * 0.16}" r="${px * 1.02}"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></radialGradient></defs><rect width="${px}" height="${px}" fill="url(#ground)"/><g transform="translate(${n(px / 2 - cx * k)} ${n(px / 2 - cy * k)}) scale(${k})">${art}</g></svg>`);
+        await promisify(execFile)(process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${tmp}/${id}`, `--window-size=${px},${px}`, `--screenshot=${join(root, `logos/social/${id}.png`)}`, `file://${page}`], { timeout: 40000 });
+    }));
+    console.log(`logos: wrote ${Object.keys(SOCIAL).length} profile pictures to logos/social/`);
+    process.exit(0);
 }
 
 if (process.argv.includes("--check")) {
